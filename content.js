@@ -46,3 +46,12 @@ const REFL=REF.flatMap(x=>x.l.map(l=>Object.assign({series:x.s},l)));
 // Reset week: a short re-run of key units when pain has been rising.
 const RESET=[0,2,3,6,9];
 const FLARE_F=[['warn','Early signs a flare is starting'],['helps','What helps me most (rest, heat, practices, medication my clinician advised)'],['say','What I will say to myself'],['keep','One small habit I will keep going'],['who','Who I can contact, and when I will call my clinician']];
+/* ---------- quick relief ---------- */
+const GP=['Name three small things that went okay today, however small.','Who made today a little easier, and how?','What is something your body still lets you do that you are glad about?','What is a sound, smell or taste you enjoyed recently?','Describe a place where you feel at ease. What do you notice there?','What is one thing you are looking forward to, even something tiny?','What helped you get through a hard moment this week?','Write about a person, pet or thing you are grateful to have in your life.','What did you do today that took courage, even if no one noticed?','What is something in your home that brings you comfort?'];
+EX.push(
+ {id:'grat',t:'Gratitude journal',m:'3 min',a:'Positive psychology',e:'p',g:1},
+ {id:'ground',t:'5-4-3-2-1 grounding',m:'2 min',a:'Attention shifting (CBT)',e:'c',st:['Name 5 things you can see.','Name 4 things you can feel touching you, like the chair or your clothes.','Name 3 things you can hear.','Name 2 things you can smell, or two smells you like.','Name 1 thing you can taste, or take one slow sip of water.']},
+ {id:'soothe',t:'Soothe your senses',m:'5 min',a:'Self-soothing',e:'c',st:['Choose one comfort: warmth (a heat pack, a warm drink, a blanket), music you love, or a soft texture.','Give it your full attention for a few minutes.','Notice anything that feels even slightly easier, without needing the pain to change.']},
+ {id:'shift',t:'Gentle position change',m:'2 min',a:'Graded activity',e:'c',st:['If you have been still for a while, change position slowly.','Try a few gentle movements that feel okay: rolling shoulders, ankle circles, or standing and stretching tall.','Move within comfort. Small and gentle is the goal, not pushing through.']});
+// Relief dashboard order: easiest first
+const RELIEF=['breath','ground','grat','soothe','kind','shift','pmr','somatic'];

@@ -42,8 +42,8 @@ function onboarding(){$('#tabs').hidden=true;$('#scr').innerHTML=`<div class="on
  <button class="btn" id="obNext" style="margin-top:18px">${ob<OB.length-1?'Continue':'Start'}</button>${ob?'<button class="btn ghost" id="obBack" style="margin-top:8px">Back</button>':''}</div>`}
 
 /* ---------- views ---------- */
-const ICONS={today:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>',learn:'<path d="M3 6c3-1 6-1 9 1 3-2 6-2 9-1v13c-3-1-6-1-9 1-3-2-6-2-9-1z"/><path d="M12 7v13"/>',track:'<path d="M3 20h18M5 16l4-5 4 3 6-8"/>',garden:'<path d="M12 21v-9"/><path d="M12 12c0-4 3-6 7-6 0 4-3 6-7 6zM12 14c0-3-2-5-6-5 0 3 2 5 6 5z"/>'};
-const TABS=[['today','Today'],['learn','Learn'],['track','Track'],['garden','Garden']];
+const ICONS={relief:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',today:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>',learn:'<path d="M3 6c3-1 6-1 9 1 3-2 6-2 9-1v13c-3-1-6-1-9 1-3-2-6-2-9-1z"/><path d="M12 7v13"/>',track:'<path d="M3 20h18M5 16l4-5 4 3 6-8"/>',garden:'<path d="M12 21v-9"/><path d="M12 12c0-4 3-6 7-6 0 4-3 6-7 6zM12 14c0-3-2-5-6-5 0 3 2 5 6 5z"/>'};
+const TABS=[['today','Today'],['relief','Relief'],['learn','Learn'],['track','Track'],['garden','Garden']];
 function tabs(){const t=$('#tabs');t.hidden=false;t.innerHTML=TABS.map(([k,l])=>`<button role="tab" aria-selected="${S.tab===k}" data-tab="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">${ICONS[k]}</svg>${l}</button>`).join('')}
 
 let draft={pain:5,mood:null,sleep:null};
@@ -64,7 +64,7 @@ function vToday(){
  return `<div class="row" style="margin-bottom:16px"><div><div class="small mut">${new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})}</div><p class="hi">${greet()}</p></div><div class="row" style="gap:4px"><span class="seeds">${LEAF}${S.seeds}</span><button class="iconbtn" id="settings" aria-label="Settings and your data">${GEAR}</button></div></div>
  ${lowRun()?`<div class="card support"><b style="font-weight:600">Your last few check-ins have been low</b><p class="small" style="margin:6px 0 0">That is a lot to carry. Talking to someone can help: your doctor, someone you trust, or a helpline. In the US call or text 988; elsewhere see <a href="https://findahelpline.com" target="_blank" rel="noopener">findahelpline.com</a>. If you are in danger, call your local emergency number.</p></div>`:''}
  ${setbackCard()}${S.graduated&&!S.gradNote?`<div class="card" style="background:var(--soft);box-shadow:none"><b style="font-weight:600">You finished the program</b><p class="small" style="margin:6px 0 8px">From here, Today offers a refresher lesson and practices from your toolkit. Your rhythm goal is ${S.goal} days a week.</p><button class="link" id="grad">See your summary</button></div>`:''}
- <div class="card"><div class="row"><b style="font-weight:600">This week</b><span class="small mut">${n} of ${S.goal} practice days</span></div>
+ <div class="card"><div class="row"><b style="font-weight:600">This week</b><span class="small mut">${n>=S.goal?n+' practice days, goal met':n+' of '+S.goal+' practice days'}</span></div>
  <div class="week">${w.map((x,i)=>`<div><i class="${x?'on':''}"></i>${labels[i]}</div>`).join('')}</div>
  <p class="small mut" style="margin:8px 0 0">${n>=S.goal?'Rhythm reached. Anything more is a bonus, and rest is welcome.':'Missed days never reset your progress.'}</p></div>
  <div class="card">${check}</div>
@@ -120,6 +120,13 @@ function vGarden(){const plants=Math.min(12,Math.floor(S.seeds/5)),next=5-S.seed
  <p class="small mut" style="margin-top:8px">Seeds: 1 for a check-in, 2 for a lesson, 2 for a practice, 4 for practising on a flare day.</p>
  <h3>Milestones for showing up</h3><div class="badges">${B.map(([t,d,on])=>`<div class="badge ${on?'':'off'}"><i>${on?'<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8.5l3.5 3.5L13 4.5"/></svg>':''}</i><div><b>${t}</b>${d}</div></div>`).join('')}</div>`}
 
+/* ---------- relief dashboard ---------- */
+function vRelief(){const D=day(),grats=S.journal.filter(j=>j.t==='Gratitude journal').slice(-3).reverse();
+ return `<p class="hi" style="margin-bottom:6px">Hurting right now?</p><p class="small mut">Quick, gentle things to try. Pick one. Each takes 5 minutes or less and counts as today's practice.</p>
+ <div class="relief">${RELIEF.map(id=>EX.find(e=>e.id===id)).map(e=>`<button class="rtile ${D.done[e.id]?'done':''}" data-ex="${e.id}"><b>${e.t}</b><span>${e.m}</span></button>`).join('')}</div>
+ <div class="card" style="margin-top:14px"><div class="row"><b style="font-weight:600">My flare plan</b><button class="link" id="plan">${planText()?'Open':'Make one'}</button></div></div>
+ <h3>Recent gratitude notes</h3>${grats.length?grats.map(j=>`<div class="entry"><span class="small mut">${esc(j.d)}</span><p>${esc(j.text)}</p></div>`).join(''):'<div class="empty small">Your gratitude notes will appear here, on this device only.</div>'}
+ <p class="small mut" style="margin-top:14px">If pain is new, very different or severe, or comes with numbness, weakness, fever or loss of bladder or bowel control, get medical help.</p>`}
 /* ---------- after the program ---------- */
 function lessonSlot(D){const b=(attr,title,sub,done)=>`<button class="task ${done?'done':''}" ${attr}><span class="dot"></span><div><b>${esc(title)}</b><span>${sub}</span></div></button>`;
  if(D.done.lesson)return b('disabled',D.lessonTitle||'Lesson','Lesson done today',true);
@@ -154,14 +161,14 @@ function setbackCard(){if(S.reset){return S.reset.i<RESET.length?`<div class="ca
  const sb=setback();if(!sb||(S.sbHide&&(new Date(todayK())-new Date(S.sbHide))/864e5<7))return '';
  return `<div class="card support"><b style="font-weight:600">Pain has been higher this week</b><p class="small" style="margin:6px 0 10px">It has averaged ${sb.r}, up from ${sb.p} over the previous weeks. Ups and downs are normal with chronic pain, and a rise does not undo what you have learned. If this pain is new or different, check in with a clinician.</p>
  <button class="btn" id="startreset">Start a 5-day reset week</button><button class="btn ghost" id="plan" style="margin-top:8px">Open my flare plan</button><button class="link" id="sbhide">Not now</button></div>`}
-function render(){if(!S.onboarded)return onboarding();tabs();const v={today:vToday,learn:vLearn,track:vTrack,garden:vGarden}[S.tab]||vToday;$('#scr').innerHTML=v();chart()}
+function render(){if(!S.onboarded)return onboarding();tabs();const v={relief:vRelief,today:vToday,learn:vLearn,track:vTrack,garden:vGarden}[S.tab]||vToday;$('#scr').innerHTML=v();chart()}
 
 /* ---------- sheets ---------- */
 let current=null;
 const sheet=html=>{$('#sheetIn').innerHTML=html;$('#sheet').classList.add('open');document.body.style.overflow='hidden';const b=$('#sheetIn button,#sheetIn textarea');b&&b.focus({preventScroll:true})};
 const close=()=>{$('#sheet').classList.remove('open');document.body.style.overflow='';clearTimeout(sheet.t);current=null;render()};
 const saveBox=`<label class="check small"><input type="checkbox" id="keep" checked> <span>Save my writing to my journal on this device</span></label>`;
-function keepWriting(title){if(!$('#keep')?.checked)return;const parts=[...document.querySelectorAll('#sheetIn textarea')].map(t=>{const l=t.id&&document.querySelector(`label[for="${t.id}"]`);return t.value.trim()?(l?l.textContent+': ':'')+t.value.trim():''}).filter(Boolean);
+function keepWriting(title){title=title||'';if(!$('#keep')?.checked)return;const parts=[...document.querySelectorAll('#sheetIn textarea')].map(t=>{const l=t.id&&document.querySelector(`label[for="${t.id}"]`);return t.value.trim()?(l?l.textContent+': ':'')+t.value.trim():''}).filter(Boolean);
  if(parts.length){S.journal.push({id:Date.now().toString(36),d:todayK(),t:title,text:parts.join('\n\n')});save()}}
 function lesson(i){const m=MODS[i];current={type:'lesson',i};sheet(`<div class="small mut">Unit ${i+1} of ${MODS.length} · ${esc(m.s)}</div><span class="evi" style="margin:6px 0 4px">${EV[m.e]}</span><h2 style="margin-top:4px">${esc(m.t)}</h2>${m.c.map(p=>`<p>${esc(p)}</p>`).join('')}
  <label for="refl"><b>${esc(m.q)}</b></label><textarea id="refl" placeholder="A few words is enough"></textarea>${saveBox}
@@ -169,7 +176,8 @@ function lesson(i){const m=MODS[i];current={type:'lesson',i};sheet(`<div class="
 function exercise(id){const e=EX.find(x=>x.id===id);current={type:'ex',id};let body=e.b||'',writes=false;
  if(e.st)body+=`<ol>${e.st.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`;
  if(e.f){writes=true;body+=e.f.map((f,k)=>`<label for="f${k}"><b class="small">${esc(f)}</b></label><textarea id="f${k}" style="min-height:56px;margin-bottom:8px"></textarea>`).join('')}
- if(e.w){writes=true;const k=(dayN()+S.wp)%WP.length;body+=`<p class="small mut">Write without stopping. If strong feelings or memories come up, pause. This work can also be done with a therapist.</p><div class="card"><b>${esc(WP[k])}</b></div><button class="chip" id="nextp" style="margin-bottom:8px">Different prompt</button><label for="w0" hidden>${esc(WP[k])}</label><textarea id="w0" aria-label="Writing space" style="min-height:160px"></textarea>`}
+ if(e.g){writes=true;const k=(dayN()+S.wp)%GP.length;body+=`<p class="small mut">Write a few lines, or just a few words. Noticing small good things can ease the stress that turns pain up. It does not mean pretending the pain is not there.</p><div class="card"><b>${esc(GP[k])}</b></div><button class="chip" id="nextp" data-for="grat" style="margin-bottom:12px">Different prompt</button><label for="w0" hidden>${esc(GP[k])}</label><textarea id="w0" aria-label="Gratitude writing" style="min-height:140px"></textarea>`}
+ if(e.w){writes=true;const k=(dayN()+S.wp)%WP.length;body+=`<p class="small mut">Write without stopping. If strong feelings or memories come up, pause. This work can also be done with a therapist.</p><div class="card"><b>${esc(WP[k])}</b></div><button class="chip" id="nextp" data-for="letter" style="margin-bottom:12px">Different prompt</button><label for="w0" hidden>${esc(WP[k])}</label><textarea id="w0" aria-label="Writing space" style="min-height:160px"></textarea>`}
  sheet(`<div class="small mut">${e.m} · ${esc(e.a)}</div><span class="evi" style="margin:6px 0 4px">${EV[e.e]}</span><h2 style="margin-top:4px">${e.t}</h2>${body}${writes?saveBox:''}<button class="btn" style="margin-top:12px" data-did="${id}">I did it</button><button class="btn ghost" style="margin-top:8px" data-close>Close</button>`)}
 function library(){const D=day();sheet(`<h2 style="margin-top:0">All practices</h2><p class="small mut">Pick whatever fits today. Any one counts.</p>${EX.map(e=>`<button class="task ${D.done[e.id]?'done':''}" data-ex="${e.id}"><span class="dot"></span><div><b>${e.t}</b><span>${e.m} · ${esc(e.a)} · ${EV[e.e]}</span></div></button>`).join('')}<button class="btn ghost" style="margin-top:8px" data-close>Close</button>`)}
 function breathe(){const o=$('#orb');let ph=0,t0=Date.now();const step=()=>{if(!o.isConnected)return;ph=!ph;o.className='breath '+(ph?'in':'out');o.textContent=ph?'Breathe in':'Breathe out';if(Date.now()-t0>120000){o.textContent='Well done';return}sheet.t=setTimeout(step,ph?4000:6000)};step()}
@@ -203,7 +211,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
  else if(d.ex)exercise(d.ex);
  else if(t.id==='lib')library();
  else if(t.id==='settings')settings();
- else if(t.id==='nextp'){S.wp++;save();exercise('letter')}
+ else if(t.id==='nextp'){S.wp++;save();exercise(t.dataset.for||'letter')}
  else if(t.id==='go'){t.remove();breathe()}
  else if(d.finish!=null){const i=+d.finish;keepWriting('Lesson: '+MODS[i].t);let grad=false;
   const inReset=S.reset&&S.reset.i<RESET.length&&RESET[S.reset.i]===i;

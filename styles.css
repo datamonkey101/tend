@@ -105,3 +105,18 @@ body{background:var(--ph)}
 .support{background:var(--warm);box-shadow:0 0 0 1px light-dark(#ecd5c9,#4a3229)}
 a{color:var(--pri)}
 .chip{white-space:nowrap}
+/* writing spacing */
+.sheet label[for]{display:block;margin:16px 0 6px;line-height:1.4}
+.sheet label[for] b{font-weight:600}
+.sheet textarea{margin-top:0;margin-bottom:4px}
+.sheet .card+.chip,.sheet .card{margin-bottom:12px}
+.sheet .check{margin-top:14px}
+/* tabs: five */
+.tabs{grid-template-columns:repeat(5,1fr)}
+/* relief tiles */
+.relief{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.rtile{border:0;background:var(--card);color:var(--ink);box-shadow:0 0 0 1px var(--line);border-radius:16px;padding:16px 14px;min-height:96px;text-align:left;display:flex;flex-direction:column;justify-content:space-between;gap:8px;font:inherit;cursor:pointer}
+.rtile b{font-weight:600;font-size:16px;line-height:1.25}.rtile span{font-size:13px;color:var(--mut)}
+.rtile:first-child{background:var(--pri);color:var(--priInk);box-shadow:none}.rtile:first-child span{color:inherit;opacity:.8}
+.rtile.done{box-shadow:inset 0 0 0 1.5px var(--pri)}
+.sheet label[hidden]{display:none}
