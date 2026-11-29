@@ -133,3 +133,12 @@ a{color:var(--pri)}
 .sheet .btn{margin-top:10px}
 .sheet ol{margin:8px 0 18px}.sheet li{margin:10px 0}
 .sheet label[for][hidden]{display:none}
+/* body map */
+.bodywrap{max-width:260px;margin:8px auto 4px}
+.body{display:block;width:100%;height:auto}
+.body [data-area]{cursor:pointer;stroke:light-dark(#b9c2bc,#4a5650);transition:fill-opacity .15s}
+.body ellipse,.body rect{stroke:light-dark(#b9c2bc,#4a5650)}
+.body [data-area]:focus-visible{outline:none;stroke:var(--acc);stroke-width:2.5}
+.bodylr{margin-top:4px}
+.heat{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px;text-align:center}
+.heat .body{max-width:140px;margin:0 auto 4px}

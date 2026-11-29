@@ -46,17 +46,18 @@ const ICONS={relief:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10
 const TABS=[['today','Today'],['relief','Relief'],['learn','Learn'],['track','Track'],['garden','Garden']];
 function tabs(){const t=$('#tabs');t.hidden=false;t.innerHTML=TABS.map(([k,l])=>`<button role="tab" aria-selected="${S.tab===k}" data-tab="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">${ICONS[k]}</svg>${l}</button>`).join('')}
 
-let draft={pain:5,mood:null,sleep:null};
+let draft={pain:5,mood:null,sleep:null,areas:[]};
 function vToday(){
  const D=day(),w=week(),n=w.filter(Boolean).length,L=['M','T','W','T','F','S','S'];
  const labels=lastDays(7).map(k=>L[(new Date(k+'T12:00').getDay()+6)%7]);
  const m=MODS[S.mod],ls=S.lessonsDone&&D.done.lesson;
- const check=D.pain!=null?`<div class="row"><div><div class="mut small">Today's check-in</div><div class="big">${D.pain}<span class="small mut">/10</span></div></div><div class="small mut" style="max-width:55%">Logged${D.mood?' · mood '+esc(D.mood).toLowerCase():''}${D.sleep?' · sleep '+esc(D.sleep).toLowerCase():''}. <button class="link" id="redo">Change</button></div></div>`:
+ const check=D.pain!=null?`<div class="row"><div><div class="mut small">Today's check-in</div><div class="big">${D.pain}<span class="small mut">/10</span></div>${D.areas&&D.areas.length?`<div class="small" style="margin-top:6px">${esc(areaNames(D.areas).join(', '))}</div>`:''}</div><div class="small mut" style="max-width:55%">Logged${D.mood?' · mood '+esc(D.mood).toLowerCase():''}${D.sleep?' · sleep '+esc(D.sleep).toLowerCase():''}. <button class="link" id="redo">Change</button></div></div>`:
  `<div class="row"><b style="font-weight:600">How is your pain right now?</b><span class="big" id="pv">${draft.pain}</span></div>
  <input type="range" min="0" max="10" value="${draft.pain}" id="pain" aria-label="Pain from 0 to 10">
  <div class="row small mut"><span>No pain</span><span>Worst imaginable</span></div>
  <div class="small" style="margin-top:10px"><b>Mood</b></div><div class="chips">${['Low','Okay','Good'].map(x=>`<button class="chip" data-mood="${x}" aria-pressed="${draft.mood===x}">${x}</button>`).join('')}</div>
  <div class="small"><b>Sleep</b></div><div class="chips">${['Poor','Fair','Rested'].map(x=>`<button class="chip" data-sleep="${x}" aria-pressed="${draft.sleep===x}">${x}</button>`).join('')}</div>
+ <div class="small"><b>Where is it?</b></div><button class="task" id="bmap" style="margin:8px 0 14px;min-height:56px"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" style="flex:none;color:var(--pri)"><circle cx="12" cy="4.5" r="2.5"/><path d="M12 8v7M7 10h10M12 15l-3 6M12 15l3 6"/></svg><div><b>${draft.areas&&draft.areas.length?esc(areaNames(draft.areas).join(', ')):'Mark on body map'}</b><span>${draft.areas&&draft.areas.length?'Tap to change':'Optional'}</span></div></button>
  <button class="btn" id="log">Log check-in</button>`;
  const task=(e,sub)=>`<button class="task ${D.done[e.id]?'done':''}" data-ex="${e.id}"><span class="dot"></span><div><b>${e.t}</b><span>${sub}</span></div></button>`;
  const tasks=D.flare?task(EX[0],'2 min · your only goal today'):
@@ -95,7 +96,7 @@ function vTrack(){
  <div class="row small mut" style="justify-content:flex-start;gap:16px"><span><span style="color:var(--acc)">●</span> pain 0 to 10</span><span><span style="color:var(--pri)">■</span> practice day</span></div></div>
  <div class="card stats"><div><b>${avg(tw)}</b><span class="small mut">avg this week</span></div><div><b>${avg(lw)}</b><span class="small mut">avg last week</span></div><div><b>${Object.keys(S.days).filter(practiced).length}</b><span class="small mut">practice days</span></div></div>
  ${a1.length>=3&&a0.length>=3?`<div class="card small">On days after you practised, your pain averaged <b>${avg(a1)}</b>, compared with <b>${avg(a0)}</b> after days off. Early patterns, not proof.</div>`:''}`}
- <button class="btn ghost" id="sum" style="margin:6px 0 4px">Progress summary for a clinician</button>
+ ${bodyHeat()}<button class="btn ghost" id="sum" style="margin:6px 0 4px">Progress summary for a clinician</button>
  <h3>Your journal</h3>${journal.length?journal.map(j=>`<div class="entry"><div class="row"><span class="small mut">${esc(j.d)} · ${esc(j.t)}</span><button class="link danger" data-deljournal="${esc(j.id)}">Delete</button></div><p>${esc(j.text)}</p></div>`).join(''):'<div class="empty small">Writing from lessons and practices is saved here, on this device only.</div>'}`}
 
 function chart(){const s=$('#chart');if(!s)return;const a=series(14);
@@ -119,6 +120,50 @@ function vGarden(){const plants=Math.min(12,Math.floor(S.seeds/5)),next=5-S.seed
  <p class="small mut" style="padding:10px 14px;margin:0">${plants>=12?'Your garden is full. Every seed from here is a bonus.':next+' seeds until the next sprout. Plants never wilt, even after a break.'}</p></div>
  <p class="small mut" style="margin-top:8px">Seeds: 1 for a check-in, 2 for a lesson, 2 for a practice, 4 for practising on a flare day.</p>
  <h3>Milestones for showing up</h3><div class="badges">${B.map(([t,d,on])=>`<div class="badge ${on?'':'off'}"><i>${on?'<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8.5l3.5 3.5L13 4.5"/></svg>':''}</i><div><b>${t}</b>${d}</div></div>`).join('')}</div>`}
+
+/* ---------- body map ---------- */
+const SH=[
+ {k:'t1',r:[74,82,52,58,12],f:'Chest',b:'Upper back'},
+ {k:'t2',r:[75,140,50,44,8],f:'Stomach',b:'Lower back'},
+ {k:'t3',r:[73,184,54,36,14],f:'Hips and groin',b:'Buttocks'},
+ {k:'head',e:[100,38,22,27],f:'Head and face',b:'Back of head'},
+ {k:'neck',r:[90,63,20,20,6],n:'Neck'},
+ {k:'uarm',r:[42,102,17,60,8.5],s:'upper arm'},
+ {k:'farm',r:[36,164,15,58,7.5],s:'forearm'},
+ {k:'hand',e:[43,236,10,13],s:'hand'},
+ {k:'shoulder',e:[63,92,16,12],s:'shoulder'},
+ {k:'thigh',r:[75,222,24,80,11],s:'thigh'},
+ {k:'knee',e:[87,312,12,11],s:'knee'},
+ {k:'shin',r:[77,324,20,64,9],s:'lower leg'},
+ {k:'foot',e:[87,400,13,8],s:'foot'}];
+function regions(v){const out=[];SH.forEach(x=>{
+ if(x.s){const near=v==='f'?'r':'l',far=near==='r'?'l':'r',cap=c=>(c==='r'?'Right ':'Left ')+x.s;
+  out.push({id:x.k+'_'+near,name:cap(near),x});out.push({id:x.k+'_'+far,name:cap(far),x,m:1})}
+ else if(x.n)out.push({id:x.k,name:x.n,x});else out.push({id:x.k+'_'+v,name:x[v],x})});return out}
+const AREA={};['f','b'].forEach(v=>regions(v).forEach(r=>AREA[r.id]=r.name));
+const areaNames=a=>(a||[]).map(id=>AREA[id]).filter(Boolean);
+function bodySVG(v,fillFor,interactive){
+ return `<svg viewBox="0 0 200 420" class="body" role="${interactive?'group':'img'}" aria-label="${v==='f'?'Front':'Back'} of body">${regions(v).map(r=>{const x=r.x,f=fillFor(r.id);
+  const a=interactive?` data-area="${r.id}" tabindex="0" role="button" aria-pressed="${f.on?'true':'false'}" aria-label="${esc(r.name)}"`:'';
+  const st=`style="fill:${f.fill};fill-opacity:${f.op}" stroke-width="1.2"`;
+  if(x.e){const cx=r.m?200-x.e[0]:x.e[0];return `<ellipse cx="${cx}" cy="${x.e[1]}" rx="${x.e[2]}" ry="${x.e[3]}" ${st}${a}><title>${esc(r.name)}</title></ellipse>`}
+  const [X,Y,W,H,R]=x.r,px=r.m?200-X-W:X;return `<rect x="${px}" y="${Y}" width="${W}" height="${H}" rx="${R}" ${st}${a}><title>${esc(r.name)}</title></rect>`}).join('')}</svg>`}
+let bview='f';
+function bodySheet(){const sel=new Set(draft.areas||[]);const fill=id=>sel.has(id)?{fill:'var(--acc)',op:.85,on:1}:{fill:'var(--card)',op:1};
+ sheet(`<h2 style="margin-top:0">Where does it hurt?</h2><p class="small mut">Tap each area that hurts today. Tap again to clear it.</p>
+ <div class="chips" role="group" aria-label="Body side"><button class="chip" data-bview="f" aria-pressed="${bview==='f'}">Front</button><button class="chip" data-bview="b" aria-pressed="${bview==='b'}">Back</button></div>
+ <div class="bodywrap">${bodySVG(bview,fill,true)}<div class="row small mut bodylr"><span>${bview==='f'?'Your right':'Your left'}</span><span>${bview==='f'?'Your left':'Your right'}</span></div></div>
+ <p class="small" id="areasel" style="min-height:24px">${sel.size?esc(areaNames([...sel]).join(', ')):'<span class="mut">Nothing marked yet</span>'}</p>
+ <button class="btn" data-close>Done</button>${sel.size?'<button class="btn ghost" id="bclear">Clear all</button>':''}`)}
+function bodyHeat(){const ks=lastDays(14),c={};let n=0;ks.forEach(k=>{const a=peek(k)?.areas;if(a&&a.length){n++;a.forEach(id=>c[id]=(c[id]||0)+1)}});
+ if(!n)return '';const max=Math.max(...Object.values(c));const fill=id=>c[id]?{fill:'var(--acc)',op:.2+.7*c[id]/max}:{fill:'var(--card)',op:1};
+ const top=Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([id,v])=>esc(AREA[id])+' ('+v+' day'+(v>1?'s':'')+')');
+ return `<div class="card"><b style="font-weight:600">Where it hurt</b><div class="small mut">Last 14 days. Darker means more days.</div>
+ <div class="heat"><div>${bodySVG('f',fill,false)}<span class="small mut">Front</span></div><div>${bodySVG('b',fill,false)}<span class="small mut">Back</span></div></div>
+ <p class="small" style="margin:8px 0 0">Most often: ${top.join(', ')}</p></div>`}
+function toggleArea(id){const s=new Set(draft.areas||[]);s.has(id)?s.delete(id):s.add(id);draft.areas=[...s];const y=$('#sheetIn').scrollTop;bodySheet();$('#sheetIn').scrollTop=y;const el=document.querySelector(`[data-area="${id}"]`);el&&el.focus({preventScroll:true})}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-area]');if(a){toggleArea(a.dataset.area);e.stopPropagation()}},true);
+document.addEventListener('keydown',e=>{const a=e.target.closest&&e.target.closest('[data-area]');if(a&&(e.key==='Enter'||e.key===' ')){e.preventDefault();toggleArea(a.dataset.area)}});
 
 /* ---------- relief dashboard ---------- */
 function vRelief(){const D=day(),grats=S.journal.filter(j=>j.t==='Gratitude journal').slice(-3).reverse();
@@ -144,7 +189,8 @@ function stats(){const ks=Object.keys(S.days).sort(),pk=ks.filter(k=>S.days[k].p
  const c=useCounts(),top=EX.filter(e=>c[e.id]).sort((a,b)=>c[b.id]-c[a.id]).slice(0,3).map(e=>e.t+' ('+c[e.id]+'x)');
  const moods={};pk.forEach(k=>{const m=S.days[k].mood;if(m)moods[m]=(moods[m]||0)+1});
  return{from:ks[0]||todayK(),to:ks[ks.length-1]||todayK(),checkins:pk.length,first:avg(pains.slice(0,14)),last:avg(pains.slice(-14)),prac:ks.filter(practiced).length,flares:ks.filter(k=>S.days[k].flare).length,top,moods}}
-function summaryText(){const t=stats();return ['Tend progress summary','Dates: '+t.from+' to '+t.to,'Check-ins: '+t.checkins,'Average pain (0 to 10), first 14 check-ins: '+t.first,'Average pain (0 to 10), latest 14 check-ins: '+t.last,'Days with a practice: '+t.prac,'Flare days logged: '+t.flares,'Program units finished: '+Math.min(S.lessonsDone,MODS.length)+' of '+MODS.length,'Most used practices: '+(t.top.join(', ')||'none yet'),'Mood check-ins: '+(Object.entries(t.moods).map(([k,v])=>k+' '+v).join(', ')||'none'),planText()?'\nFlare plan\n'+planText():'','\nSelf-reported in the Tend app. Not a clinical assessment.'].filter(Boolean).join('\n')}
+function areaCounts(){const c={};Object.values(S.days).forEach(d=>(d.areas||[]).forEach(id=>c[id]=(c[id]||0)+1));return Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([id,v])=>AREA[id]+' ('+v+' days)').join(', ')}
+function summaryText(){const t=stats();return ['Tend progress summary','Dates: '+t.from+' to '+t.to,'Check-ins: '+t.checkins,'Average pain (0 to 10), first 14 check-ins: '+t.first,'Average pain (0 to 10), latest 14 check-ins: '+t.last,'Days with a practice: '+t.prac,'Flare days logged: '+t.flares,'Program units finished: '+Math.min(S.lessonsDone,MODS.length)+' of '+MODS.length,'Most frequent pain areas: '+(areaCounts()||'none marked'),'Most used practices: '+(t.top.join(', ')||'none yet'),'Mood check-ins: '+(Object.entries(t.moods).map(([k,v])=>k+' '+v).join(', ')||'none'),planText()?'\nFlare plan\n'+planText():'','\nSelf-reported in the Tend app. Not a clinical assessment.'].filter(Boolean).join('\n')}
 function summarySheet(){sheet(`<h2 style="margin-top:0">Progress summary</h2><p class="small mut">Share this with a clinician if you like. It is built from your check-ins on this device.</p><textarea id="sumtxt" readonly style="min-height:260px;font-size:14px">${esc(summaryText())}</textarea><button class="btn" id="copysum" style="margin-top:10px">Copy</button><button class="btn ghost" id="dlsum" style="margin-top:8px">Download as text</button><button class="btn ghost" style="margin-top:8px" data-close>Close</button>`)}
 function graduation(){const t=stats();sheet(`<div class="small mut">Program complete</div><h2 style="margin-top:4px">You finished all ${MODS.length} units</h2>
  <p>That took real effort. What you have learned stays with you, and Tend keeps going for the ups and downs ahead.</p>
@@ -204,8 +250,11 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
  else if(d.tab){S.tab=d.tab;save();render();scrollTo(0,0)}
  else if(d.mood){draft.mood=d.mood;render()}
  else if(d.sleep){draft.sleep=d.sleep;render()}
- else if(t.id==='log'){const first=D.pain==null&&!D.logged;D.pain=draft.pain;D.mood=draft.mood;D.sleep=draft.sleep;if(first){D.logged=1;earn(1,'checked in')}else{save();toast('Check-in updated')}render()}
- else if(t.id==='redo'){draft={pain:D.pain,mood:D.mood,sleep:D.sleep};D.pain=null;save();render()}
+ else if(t.id==='log'){const first=D.pain==null&&!D.logged;D.pain=draft.pain;D.mood=draft.mood;D.sleep=draft.sleep;D.areas=(draft.areas||[]).slice();if(first){D.logged=1;earn(1,'checked in')}else{save();toast('Check-in updated')}render()}
+ else if(t.id==='bmap')bodySheet();
+ else if(d.bview){bview=d.bview;bodySheet()}
+ else if(t.id==='bclear'){draft.areas=[];bodySheet()}
+ else if(t.id==='redo'){draft={pain:D.pain,mood:D.mood,sleep:D.sleep,areas:(D.areas||[]).slice()};D.pain=null;save();render()}
  else if(t.id==='flare'){D.flare=!D.flare;save();render()}
  else if(d.lesson!=null)lesson(+d.lesson);
  else if(d.ex)exercise(d.ex);
@@ -238,13 +287,13 @@ document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)r
  else if(d.close!=null)close();
  else if(t.id==='install'&&installEvt){installEvt.prompt();installEvt.userChoice.finally(()=>{installEvt=null;close()})}
  else if(t.id==='expJson')download('tend-backup-'+todayK()+'.json','application/json',JSON.stringify(S,null,1));
- else if(t.id==='expCsv'){const rows=[['date','pain_0_10','mood','sleep','flare','practices']];Object.keys(S.days).sort().forEach(k=>{const x=S.days[k];rows.push([k,x.pain??'',x.mood||'',x.sleep||'',x.flare?'yes':'',Object.keys(x.done||{}).filter(y=>y!=='lesson').join(' ')])});download('tend-checkins-'+todayK()+'.csv','text/csv',rows.map(r=>r.map(c=>/[",\n]/.test(c)?'"'+String(c).replace(/"/g,'""')+'"':c).join(',')).join('\n'))}
- else if(t.id==='wipe'){if(t.dataset.sure){try{localStorage.removeItem(KEY)}catch(x){}S=fresh();ob=0;draft={pain:5,mood:null,sleep:null};close()}else{t.dataset.sure=1;t.textContent='Tap again to delete everything'}}
+ else if(t.id==='expCsv'){const rows=[['date','pain_0_10','mood','sleep','pain_areas','flare','practices']];Object.keys(S.days).sort().forEach(k=>{const x=S.days[k];rows.push([k,x.pain??'',x.mood||'',x.sleep||'',areaNames(x.areas).join('; '),x.flare?'yes':'',Object.keys(x.done||{}).filter(y=>y!=='lesson').join(' ')])});download('tend-checkins-'+todayK()+'.csv','text/csv',rows.map(r=>r.map(c=>/[",\n]/.test(c)?'"'+String(c).replace(/"/g,'""')+'"':c).join(',')).join('\n'))}
+ else if(t.id==='wipe'){if(t.dataset.sure){try{localStorage.removeItem(KEY)}catch(x){}S=fresh();ob=0;draft={pain:5,mood:null,sleep:null,areas:[]};close()}else{t.dataset.sure=1;t.textContent='Tap again to delete everything'}}
 });
 $('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')close()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#sheet').classList.contains('open'))close()});
 const ro=new ResizeObserver(()=>chart());ro.observe($('#scr'));
-let lastDay=todayK();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&todayK()!==lastDay){lastDay=todayK();draft={pain:5,mood:null,sleep:null};if(!$('#sheet').classList.contains('open'))render()}});
+let lastDay=todayK();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&todayK()!==lastDay){lastDay=todayK();draft={pain:5,mood:null,sleep:null,areas:[]};if(!$('#sheet').classList.contains('open'))render()}});
 render();
 if('serviceWorker' in navigator&&location.protocol!=='file:'){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{});let done=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!done&&!$('#sheet').classList.contains('open')){done=true;location.reload()}})}
 }
