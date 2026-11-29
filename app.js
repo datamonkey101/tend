@@ -246,5 +246,5 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#sheet').classLi
 const ro=new ResizeObserver(()=>chart());ro.observe($('#scr'));
 let lastDay=todayK();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&todayK()!==lastDay){lastDay=todayK();draft={pain:5,mood:null,sleep:null};if(!$('#sheet').classList.contains('open'))render()}});
 render();
-if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&location.protocol!=='file:'){const had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{});let done=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!done&&!$('#sheet').classList.contains('open')){done=true;location.reload()}})}
 }
