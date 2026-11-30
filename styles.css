@@ -142,3 +142,4 @@ a{color:var(--pri)}
 .bodylr{margin-top:4px}
 .heat{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px;text-align:center}
 .heat .body{max-width:140px;margin:0 auto 4px}
+.contacts{padding-left:18px;margin:8px 0 0}.contacts li{margin:10px 0}.contacts b{font-weight:600}
